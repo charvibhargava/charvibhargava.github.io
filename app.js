@@ -1,7 +1,11 @@
 {
 const $=i=>document.getElementById(i),all=(q,e=document)=>[...e.querySelectorAll(q)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nap=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,60):ms)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=u=>u*u*(3-2*u);
+/* a title written as two sentences goes on two lines */
+const two=t=>esc(t).replace(/\. (?=I )/,'. <br>');
 const CS=window.CASES||[];
+/* a promise about unfinished work always carries its status */
+const wip=c=>c.status==='Live'?'':` <span class="wip">${esc(c.status)}</span>`;
 const poly=(f,a,b,n)=>{let d='';for(let k=0;k<=n;k++){const x=a+(b-a)*k/n;d+=(k?'L':'M')+x.toFixed(1)+' '+f(x).toFixed(1)}return d};
 
 /* ---------- first screen: the line leaves the headline and splits into areas of work ---------- */
@@ -34,9 +38,9 @@ const shade=()=>{const over=e=>{const r=e.getBoundingClientRect();return r.top<=
 const scene=$('work'),pin=$('pin'),card=$('card');let S={},cur=0,act=-2;
 const first=['Before','<p>Someone does this by hand, every week.</p>','Where each project starts'];
 card.innerHTML=[first,...CS.map(c=>c.card)].map(x=>`<div class="ly"><span>${x[0]}</span><div class="mid2">${x[1]}</div><span>${x[2]}</span></div>`).join('');const ly=[...card.children];
-$('gates').innerHTML=CS.map(c=>`<div class="gt"><i></i><b>${esc(c.area)}</b><p>${esc(c.summary)}</p></div>`).join('');const gts=all('.gt');
+$('gates').innerHTML=CS.map(c=>`<div class="gt"><i></i><b>${esc(c.area)}</b><p>${esc(c.summary)}${wip(c)}</p></div>`).join('');const gts=all('.gt');
 $('ix').innerHTML=CS.map(c=>`<button aria-label="${esc(c.area)}"><span>${esc(c.area)}</span></button>`).join('');const ixs=all('#ix button');
-$('flat').innerHTML=CS.map(c=>`<li><b>${esc(c.area)}</b><p>${esc(c.summary)} <a href="#case-${esc(c.id)}">${esc(c.title)}</a></p></li>`).join('');
+$('flat').innerHTML=CS.map(c=>`<li><b>${esc(c.area)}</b><p>${esc(c.summary)}${wip(c)} <a href="#case-${esc(c.id)}">${esc(c.title)}</a></p></li>`).join('');
 /* width of the longest project name, in ems, so every name fits on one line */
 const nameEm=()=>{gts.forEach(g=>g.style.setProperty('--f','100px'));return Math.max(...gts.map(g=>g.children[1].offsetWidth))/100};
 const sizeScene=()=>{const W=pin.clientWidth,H=pin.clientHeight,nar=W<=760,cw=Math.min(nar?W-48:640,W*.88),ch=lim(H*.33,nar?218:206,280),cy=H*(nar?.56:.54),em=nar?0:nameEm(),g=parseFloat(getComputedStyle(pin.querySelector('.sh')).left)||0,f=nar?Math.min(56,W*.136,H*.076):Math.min(H*.15,132,(W/2+cw/2+18-g)/em),gap=Math.max(cw*1.22,W*.56,f*em+80),lead=nar?30:70;
@@ -65,7 +69,7 @@ const show3=(i,focus)=>{dm=i;tabs.forEach((t,k)=>{t.setAttribute('aria-selected'
 tabs.forEach((t,i)=>{t.onclick=()=>{if(i!==dm)show3(i)};t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();show3((i+d+3)%3,true)}}});
 
 /* merge: three signals become one score. Each line is as thick as the points it adds */
-const V=[['CRM history',.25,62],['Consultants’ notes',.35,70],['Product activity',.4,80]],PR={Thriving:[90,88,96],Quiet:[60,55,38],'At risk':[25,14,8]};let now=V.map(v=>v[2]),aim=[...now],G=null,pulse=0;
+const V=[['CRM history',.25,62],['Call notes',.35,70],['Product activity',.4,80]],PR={Thriving:[90,88,96],Quiet:[60,55,38],'At risk':[25,14,8]};let now=V.map(v=>v[2]),aim=[...now],G=null,pulse=0;
 $('pre').innerHTML=Object.keys(PR).map(k=>`<button class="btn" data-p="${k}">${k}</button>`).join('');$('valves').innerHTML=V.map((v,i)=>`<div><label for="v${i}">${v[0]}<span id="vt${i}" class="mut"></span></label><input type="range" id="v${i}" min="0" max="100" value="${v[2]}"></div>`).join('');
 w0.innerHTML='<path class="rb"/>'.repeat(3)+'<path class="ce"/>'.repeat(3)+'<circle r="5"/>'.repeat(3);const rb=all('.rb',w0),ce=all('.ce',w0),d0=all('circle',w0);
 const ribbon=(p,w)=>{const L=p.getTotalLength(),n=30,A=[],B=[];for(let k=0;k<=n;k++){const u=k/n,a=p.getPointAtLength(Math.max(0,L*u-1)),b=p.getPointAtLength(Math.min(L,L*u+1)),q=p.getPointAtLength(L*u),l=Math.hypot(b.x-a.x,b.y-a.y)||1,h=(1+(w-1)*ease(lim(u*1.3)))/2,nx=-(b.y-a.y)/l*h,ny=(b.x-a.x)/l*h;A.push(`${(q.x+nx).toFixed(1)} ${(q.y+ny).toFixed(1)}`);B.unshift(`${(q.x-nx).toFixed(1)} ${(q.y-ny).toFixed(1)}`)}return 'M'+A.concat(B).join('L')+'Z'};
@@ -77,37 +81,37 @@ all('button',$('pre')).forEach(b=>b.setAttribute('aria-pressed',PR[b.dataset.p].
 V.forEach((_,i)=>$('v'+i).oninput=read);$('pre').onclick=e=>{const p=PR[e.target.dataset.p];if(p){p.forEach((v,i)=>$('v'+i).value=v);read()}};
 
 /* split: one Slack form fills in every CRM field */
-const RC=['Customer joined','Onboarding SC','Onboarding call','Meeting notes','Notes'];$('rec').innerHTML=RC.map(l=>`<div><dt>${l}</dt><dd>Empty</dd></div>`).join('');const rw=all('#rec>div');
+const RC=['Customer joined','Call owner','First call','Meeting notes','Next step'];$('rec').innerHTML=RC.map(l=>`<div><dt>${l}</dt><dd>Empty</dd></div>`).join('');const rw=all('#rec>div');
 w1.innerHTML='<path/>'.repeat(5)+'<circle r="5.5"/>'.repeat(5);const p1=all('path',w1),d1=all('circle',w1);let fly=[];d1.forEach(c=>c.style.display='none');
 const field=(i,v='')=>{rw[i].classList.toggle('in',!!v);rw[i].lastElementChild.textContent=v||'Empty';p1[i].classList.toggle('in',!!v);if(v)w1.insertBefore(p1[i],d1[0])};
 const send3=m=>{if(still)m.forEach(([i,v])=>field(i,v));else fly=fly.concat(m.map(([i,v])=>({i,v,p:0})))};
 const sizeCall=()=>{const b=$('wb');if(!b.clientWidth)return;const s=rel($('slack'),b),r=rw.map(x=>rel(x,b)),y=r[2].b,o=s.r+(r[0].l-s.r)*.3,m=(o+r[0].l)/2;p1.forEach((p,i)=>p.setAttribute('d',innerWidth<=760?`M6 ${s.b}V${r[i].b-14}Q6 ${r[i].b} 20 ${r[i].b}`:`M${s.r} ${y}H${o}C${m} ${y} ${m} ${r[i].b} ${r[i].l} ${r[i].b}`))};
-const C0=()=>({m:0,at:'idle',rem:0,call:'Yes',mn:'Pricing rules',nt:'Set min price'});let C=C0(),ph=0;
-const clock=()=>{$('mn0').textContent=C.m?'Minute '+C.m:'Not started';$('tl').style.setProperty('--m',C.m/25);$('s11').classList.toggle('on',C.m>=11);$('s21').classList.toggle('on',C.m>=21)};
+const C0=()=>({m:0,at:'idle',rem:0,call:'Yes',mn:'Wants a demo',nt:'Send the guide'});let C=C0(),ph=0;
+const clock=()=>{$('mn0').textContent=C.m?'Minute '+C.m:'Not started';$('tl').style.setProperty('--m',C.m/25);$('s11').classList.toggle('on',C.m>=10);$('s21').classList.toggle('on',C.m>=20)};
 const slack=()=>{const box=$('slack'),had=box.contains(document.activeElement),b=(k,t,g='')=>`<button type="button" class="btn ${g}" data-k="${k}">${t}</button>`;
-box.innerHTML={idle:`<h4>Before the call</h4><p>You’re the consultant. Start the call and wait for Slack.</p><div class="row">${b('go','Start the call','go')}</div>`,
+box.innerHTML={idle:`<h4>Before the call</h4><p>You take the call. Start it and wait for Slack.</p><div class="row">${b('go','Start the call','go')}</div>`,
 run:`<h4>${C.rem?'Reminder sent':'On the call'}</h4><p>${C.rem?'The customer has an email asking them to join.':'Slack will message you while the call is still going.'}</p>`,
 ask:`<h4>Slack message</h4><p>${C.rem?'Has the customer joined now?':'Has the customer joined?'}</p><div class="row">${b('yes','Yes, they’re here','go')}${b('no',C.rem?'Still no one':'Not yet')}</div>`,
-form:`<h4>Slack form</h4><form class="fm"><div class="fq"><span id="q1">Was this an onboarding call?</span><div class="row" role="group" aria-labelledby="q1">${['Yes','No'].map(v=>`<button type="button" class="btn" data-c="${v}" aria-pressed="${C.call===v}">${v}</button>`).join('')}</div></div><div class="fi"><label for="mn">Meeting notes</label><input id="mn" maxlength="40" autocomplete="off" value="${esc(C.mn)}"></div><div class="fi"><label for="nt">Notes</label><input id="nt" maxlength="40" autocomplete="off" value="${esc(C.nt)}"></div><button class="btn go">Update the CRM</button></form>`,
+form:`<h4>Slack form</h4><form class="fm"><div class="fq"><span id="q1">Was this their first call?</span><div class="row" role="group" aria-labelledby="q1">${['Yes','No'].map(v=>`<button type="button" class="btn" data-c="${v}" aria-pressed="${C.call===v}">${v}</button>`).join('')}</div></div><div class="fi"><label for="mn">Meeting notes</label><input id="mn" maxlength="40" autocomplete="off" value="${esc(C.mn)}"></div><div class="fi"><label for="nt">Next step</label><input id="nt" maxlength="40" autocomplete="off" value="${esc(C.nt)}"></div><button class="btn go">Update the CRM</button></form>`,
 done:`<h4>Done</h4><p>The CRM record is complete, and you never had to open the CRM.</p><div class="row">${b('again','Start over')}</div>`,
 none:`<h4>No one joined</h4><p>The call is marked as missed, ready for a follow-up.</p><div class="row">${b('again','Start over')}</div>`}[C.at];
 if(had)(box.querySelector('button,input')||box).focus({preventScroll:true});const f=box.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();C.mn=$('mn').value.trim();C.nt=$('nt').value.trim();send3([[1,'You'],[2,C.call],[3,C.mn||'None'],[4,C.nt||'None']]);step('done')};sizeCall()};
 const step=s=>{C.at=s;slack();clock()};
 const wait=async to=>{const id=++ph;step('run');while(C.m<to){await nap(130);if(id!==ph)return;C.m++;clock()}step('ask')};
 $('slack').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.c){C.call=t.dataset.c;all('[data-c]',$('slack')).forEach(b=>b.setAttribute('aria-pressed',b===t))}
-({go:()=>wait(11),yes:()=>{send3([[0,'Yes']]);step('form')},no:()=>{if(C.rem){send3([[0,'No'],[1,'You'],[2,'Missed'],[4,'Did not join']]);step('none')}else{C.rem=1;wait(21)}},again:()=>{ph++;fly=[];RC.forEach((_,i)=>field(i));C=C0();step('idle')}})[t.dataset.k]?.()};step('idle');
+({go:()=>wait(10),yes:()=>{send3([[0,'Yes']]);step('form')},no:()=>{if(C.rem){send3([[0,'No'],[1,'You'],[2,'Missed'],[4,'Did not join']]);step('none')}else{C.rem=1;wait(20)}},again:()=>{ph++;fly=[];RC.forEach((_,i)=>field(i));C=C0();step('idle')}})[t.dataset.k]?.()};step('idle');
 
-/* pass through: one message goes through four checks */
-const EN='Your prices are ready. Review them before the weekend.',ST3=['Tone','Terms','Draft','Review'];$('en').textContent=EN;$('st').innerHTML='<i></i><u></u><ol>'+ST3.map(s=>`<li><span>${s}</span><b></b><em></em></li>`).join('')+'</ol>';const sl=all('#st li');
-const D={host:['Ihre','Deine',' Preise sind fertig. Schau sie dir vor dem Wochenende an.','too formal','informal German for hosts','Informal'],hotel:['Deine','Ihre',' Preise sind fertig. Bitte prüfen Sie sie vor dem Wochenende.','too casual','formal German for hotels','Formal']};
-let who='host',job=0;const hint=s=>$('hint').textContent=s,stop3=(k,v)=>{$('st').style.setProperty('--p',k<0?0:k>3?1:(k+.5)/4);sl.forEach((l,i)=>{l.classList.toggle('on',i<=k);if(k<0||(i===k&&v))l.lastElementChild.textContent=v||''})};
-const reset=()=>{job++;stop3(-1);$('txt').innerHTML='<span class="mut">Run it to see the German.</span>';$('txt').lang='en';hint('');$('run').disabled=false;$('run').textContent='Run the workflow'};
-[['aHost','host'],['aHotel','hotel']].forEach(([b,k])=>$(b).onclick=()=>{who=k;$('aHost').setAttribute('aria-pressed',k==='host');$('aHotel').setAttribute('aria-pressed',k==='hotel');reset()});
-$('run').onclick=async()=>{reset();const id=job,d=D[who],to=d[0]+d[2],ok=()=>id===job;$('run').disabled=true;$('run').textContent='Running';
-stop3(0,d[5]);await nap(1000);if(!ok())return;stop3(1,'Loaded');await nap(1000);if(!ok())return;stop3(2,'Writing');$('txt').lang='de';
-if(!still)for(let k=0;k<=24&&ok();k++){$('txt').textContent=to.slice(0,Math.floor(to.length*k/24));await nap(40)}if(!ok())return;stop3(2,'Written');await nap(400);if(!ok())return;
-$('txt').innerHTML=`<button class="bad" id="badw">${d[0]}</button>${d[2]}`;stop3(3,'1 fix');hint('One word is '+d[3]+'. Select it to fix it.');$('run').textContent='Waiting for the fix';
-$('badw').onclick=async()=>{$('txt').innerHTML=`<span class="good">${d[1]}</span>${d[2]}`;stop3(3,'Passed');hint('Fixed. Publishing.');await nap(900);if(!ok())return;stop3(4);hint('Published in '+d[4]+'.');$('run').disabled=false;$('run').textContent='Run it again';$('run').focus({preventScroll:true})}};
+/* pass through: one message goes through four checks, then out in every language the visitor chose */
+const EN='Your order is ready. Pick it up before the weekend.',LG=[['German','de','Deine Bestellung ist fertig. Hol sie vor dem Wochenende ab.'],['French','fr','Votre commande est prête. Venez la récupérer avant le week-end.'],['Spanish','es','Tu pedido está listo. Recógelo antes del fin de semana.'],['Italian','it','Il tuo ordine è pronto. Ritiralo prima del fine settimana.'],['Portuguese','pt-BR','Seu pedido está pronto. Retire antes do fim de semana.'],['Polish','pl','Twoje zamówienie jest gotowe. Odbierz je przed weekendem.'],['Japanese','ja','ご注文の準備ができました。週末になる前にお受け取りください。']],ST3=['Tone','Terms','Draft','Review'];
+$('en').textContent=EN;$('st').innerHTML='<i></i><u></u><ol>'+ST3.map(s=>`<li><span>${s}</span><b></b><em></em></li>`).join('')+'</ol>';const sl=all('#st li');
+const pickd=new Set([0,1,2]);let job=0;const hint=s=>$('hint').textContent=s,many=n=>n+(n===1?' language':' languages'),stop3=(k,v)=>{$('st').style.setProperty('--p',k<0?0:k>3?1:(k+.5)/4);sl.forEach((l,i)=>{l.classList.toggle('on',i<=k);if(k<0||(i===k&&v))l.lastElementChild.textContent=v||''})};
+$('langs').innerHTML=LG.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${pickd.has(i)}">${l[0]}</button>`).join('');
+const reset=()=>{job++;stop3(-1);$('txt').innerHTML=LG.map((l,i)=>pickd.has(i)?`<li data-i="${i}"><span>${l[0]}</span><p></p></li>`:'').join('');hint(pickd.size?'You chose '+many(pickd.size)+'.':'Choose at least one language.');$('run').disabled=!pickd.size;$('run').textContent='Run the workflow'};
+$('langs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=+b.dataset.l;pickd.has(i)?pickd.delete(i):pickd.add(i);b.setAttribute('aria-pressed',pickd.has(i));reset()};
+$('run').onclick=async()=>{reset();const id=job,ok=()=>id===job,out=all('#txt li');$('run').disabled=true;$('run').textContent='Running';hint('Working on '+many(out.length)+'.');
+stop3(0,'Matched');await nap(800);if(!ok())return;stop3(1,'Loaded');await nap(800);if(!ok())return;stop3(2,'Writing');
+for(const li of out){const l=LG[+li.dataset.i],p=li.lastElementChild;p.lang=l[1];if(!still)for(let k=1;k<=9;k++){p.textContent=l[2].slice(0,Math.floor(l[2].length*k/9));await nap(35);if(!ok())return}p.textContent=l[2]}
+stop3(2,'Written');await nap(500);if(!ok())return;stop3(3,'Passed');out.forEach(l=>l.classList.add('ok'));await nap(800);if(!ok())return;stop3(4);hint('Published in '+many(out.length)+'.');$('run').disabled=false;$('run').textContent='Run it again'};
 
 sizeDemo=()=>{sizeTf();sizeHealth();sizeCall()};reset();read();paint();show3(0);
 join=dt=>{const r=$('jobs').getBoundingClientRect();if(r.top>innerHeight*.8||r.bottom<0)return;if(go<1){go=Math.min(1,go+dt/.8);put(td,tp[dm],ease(go))}
@@ -116,17 +120,15 @@ fly=fly.filter(f=>{f.p+=dt/.95;if(f.p>=1){field(f.i,f.v);return false}return tru
 }
 
 /* ---------- case studies ---------- */
-const SP=['Starts with','Reads','Decides','Delivers'],spec=c=>SP.map((k,i)=>`<div><dt>${k}</dt><dd>${esc(c.spec[i])}</dd></div>`).join('');
-all('[data-spec]').forEach(d=>{const c=CS.find(c=>c.id===d.dataset.spec);if(c)d.innerHTML=spec(c)});
 const dlg=$('dlg');let tick=0;
-$('list').innerHTML=CS.map(c=>`<li><a href="#case-${esc(c.id)}"><b>${esc(c.title)}</b><p><span>${esc(c.result)}</span><span class="mut">${esc(c.tools.join(', '))}</span></p><em aria-hidden="true">→</em></a></li>`).join('');
-const show=c=>{dlg.innerHTML=`<div class="db"><div class="dx"><button class="btn" id="dx">Close</button></div><div><h2 id="dT">${esc(c.title)}</h2><p class="mut">${esc(c.summary)}</p></div>${c.spec?`<dl class="spec">${c.role?`<div><dt>My role</dt><dd>${esc(c.role)}</dd></div>`:''}${spec(c)}</dl>`:''}<div class="duo"><div><h3>The problem</h3><p>${esc(c.problem)}</p></div><div><h3>${c.status==='Live'?'The result':'Where it stands'}</h3><p>${esc(c.outcome)}</p></div></div><div><h3>How the workflow runs</h3><ol class="fl">${c.steps.map((s,i)=>`<li><button data-i="${i}"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></button></li>`).join('')}</ol></div>${c.image?`<img src="${esc(c.image)}" alt="Screenshot of ${esc(c.title)}">`:''}<div><h3>Built with</h3><p>${c.tools.map(esc).join(', ')}</p></div></div>`;
+$('list').innerHTML=CS.map(c=>`<li><a href="#case-${esc(c.id)}"><b>${two(c.title)}</b><p><span>${esc(c.result)}</span><span class="mut">${esc(c.tools.join(', '))}</span></p><em>Read more <span aria-hidden="true">→</span></em></a></li>`).join('');
+const show=c=>{dlg.innerHTML=`<div class="db"><div class="dx"><button class="btn" id="dx">Close</button></div><div><h2 id="dT">${two(c.title)}</h2>${c.role?`<dl class="spec"><div><dt>My role</dt><dd>${esc(c.role)}</dd></div></dl>`:''}</div><p class="pit">${esc(c.summary)}${wip(c)}</p><ol class="ba">${[['Before',c.before],[c.status==='Live'?'With the workflow':'The goal',c.after]].map(([k,v])=>`<li><h3>${k}</h3><b>${esc(v[0])}</b><p>${esc(v[1])}</p></li>`).join('')}</ol>${c.skill?`<div><h3>What it took</h3><dl class="spec cap">${c.skill.map(k=>`<div><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join('')}</dl></div>`:''}<div><h3>How it works</h3><ol class="fl">${c.steps.map((s,i)=>`<li><button data-i="${i}"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></button></li>`).join('')}</ol></div>${c.image?`<img src="${esc(c.image)}" alt="Screenshot of ${esc(c.title)}">`:''}<div><h3>Built with</h3><p>${c.tools.map(esc).join(', ')}</p></div>${c.link?`<a class="btn go" href="${esc(c.link[1])}" target="_blank" rel="noopener">${esc(c.link[0])}</a>`:''}</div>`;
 const bs=all('.fl button',dlg),set=i=>bs.forEach((b,k)=>b.classList.toggle('on',k===i));let i=0;set(0);clearInterval(tick);if(!still)tick=setInterval(()=>set(i=(i+1)%bs.length),1500);bs.forEach((b,k)=>b.onclick=()=>{clearInterval(tick);set(k)});$('dx').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
-dlg.onclose=()=>{clearInterval(tick);if(location.hash.startsWith('#case-'))history.replaceState(null,'',location.pathname+location.search)};dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
-const route=()=>{const c=CS.find(c=>'#case-'+c.id===location.hash);if(c)show(c);else if(dlg.open)dlg.close()};addEventListener('hashchange',route);route();
+dlg.onclose=()=>{if(dlg.open)return;clearInterval(tick);if(location.hash.startsWith('#case-'))history.replaceState(null,'',location.pathname+location.search)};dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+const OT=window.OTHER||[],route=()=>{const c=[...CS,...OT].find(c=>c.id&&'#case-'+c.id===location.hash);if(c)show(c);else if(dlg.open)dlg.close()};addEventListener('hashchange',route);route();
 
 /* ---------- other projects ---------- */
-const OT=window.OTHER||[];if(OT.length)$('oth').innerHTML=OT.map(o=>`<li><span class="mut">${esc(o.where)}</span><h3>${esc(o.title)}</h3><p>${esc(o.text)}</p><p class="mut">${esc(o.tools)}</p></li>`).join('');else $('other').remove();
+if(OT.length)$('oth').innerHTML=OT.map(o=>`<li><span class="mut">${esc(o.where)}</span><h3>${two(o.title)}</h3><p>${esc(o.text)}</p><p class="mut">${esc(o.tools.join(', '))}</p>${o.id?`<a href="#case-${esc(o.id)}" aria-label="Read more: ${esc(o.title)}">Read more</a>`:''}${o.link?`<a href="${esc(o.link[1])}" target="_blank" rel="noopener">${esc(o.link[0])}</a>`:''}</li>`).join('');else $('other').remove();
 
 /* ---------- skills ---------- */
 const sk=all('#sk4 li'),pick=$('pick');pick.innerHTML=['All',...CS.map(c=>c.area)].map((n,i)=>`<button class="btn" aria-pressed="${!i}">${esc(n)}</button>`).join('');const pks=all('button',pick);
@@ -139,4 +141,7 @@ addEventListener('scroll',()=>{shade();if(still){nx=headGoal();drawHead()}},{pas
 let last=0;const frame=t=>{const el=(t-last)/1000,dt=Math.min(.05,el);last=t;const g=headGoal();if(Math.abs(g-nx)>.05){nx+=(g-nx)*(1-Math.exp(-dt*10));drawHead()}
 if(hh.getBoundingClientRect().bottom>0)flow(dt,t);const a=aim2();if(Math.abs(a-cur)>.1){cur+=(a-cur)*(1-Math.exp(-Math.min(1,el)*9));drawScene()}join(lim(el,0,.6));requestAnimationFrame(frame)};
 if(!still)requestAnimationFrame(frame);
+
+/* how I work: the line draws itself from step to step the first time it is seen */
+const hw=$('hw');if(hw&&!still&&'IntersectionObserver'in window){hw.classList.add('wait');new IntersectionObserver((en,ob)=>{if(en.some(x=>x.isIntersecting)){hw.classList.remove('wait');ob.disconnect()}},{threshold:.5}).observe(hw)}
 }

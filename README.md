@@ -1,7 +1,7 @@
 # Charvi Bhargava, portfolio
 
-**[See the site](https://charvibhargava.github.io/)**
+Automation builder who puts AI to work.
 
-Six projects in AI workflows and operations, with three working demos you can try. The demos use sample data.
+I help teams save hours by automating the work that slows them down, so they can focus on what matters most. This site has the workflows I've built, my own projects, and three demos you can try. The demos use sample data.
 
 Plain HTML, CSS and JavaScript, with nothing to install. The projects are in `cases.js`. Built with AI help.
