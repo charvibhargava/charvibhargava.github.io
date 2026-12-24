@@ -13,12 +13,12 @@
    image   optional screenshot, for example "images/scoring.png" (hide private data first) */
 window.CASES = [
   {
-    id: "localization", area: "Localization", title: "Localization in eight languages", status: "Live", result: "About two weeks down to two days",
+    id: "localization", area: "Localization", title: "Localization in eight languages", status: "Live", result: "Launches in days, not weeks",
     summary: "One system translates, checks and publishes product, email, help and website content.",
     role: "I run localization on my own and built this workflow myself, including the code and API connections.",
     problem: "Every launch waited on translation, and one tone never suited everyone. In German, property hosts are addressed informally and hotels formally.",
-    outcome: "Campaigns that took about two weeks now reach every language in two days, at about 70% lower cost per campaign. The workflow runs 25 to 30 times a day.",
-    board: ["2 weeks", "2 days"],
+    outcome: "Campaigns go live in every language in days, not weeks. That is about 80% less time and 70% less cost for each one, and the workflow runs every day.",
+    board: ["Weeks", "Days"],
     spec: ["New or changed English content", "Audience, content type and approved terms", "An AI reviewer scores every draft", "Published content in eight languages"],
     steps: [["Read", "Picks up new or changed English content."], ["Prompt", "Chooses instructions for the audience and content type."], ["Glossary", "Loads the approved terms."], ["Translate", "Writes the first draft."], ["Score", "An AI reviewer checks the draft."], ["Fix", "Edits the draft using the reviewer’s feedback."], ["Publish", "Sends the final version live."]],
     tools: ["n8n", "LLMs", "JavaScript", "APIs", "Lokalise", "WordPress", "Sanity"],
